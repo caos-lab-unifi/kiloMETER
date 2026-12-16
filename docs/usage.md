@@ -33,17 +33,18 @@ All the commands below assume that you are inside this folder.
 ## 3. Get the container
 
 The image is published at `ghcr.io/caos-lab-unifi/kilometer:0.1.0` and is the
-default of `--container`. On the first run Nextflow pulls it and converts it to a
-`.sif` file (about 1.5 GB, a couple of minutes). Set where that file is kept, so that it
-is reused by every run instead of being stored in each work directory:
+default of `--container`. On the first run Nextflow pulls it and converts it to
+a `.sif` file (about 1.5 GB, a couple of minutes). Set where that file is kept,
+so that it is reused by every run instead of being stored in each work
+directory:
 
 ```bash
 export NXF_SINGULARITY_CACHEDIR=/path/to/singularity_cache
 export SINGULARITY_TMPDIR=/path/to/large/tmp   # the conversion needs a few GB
 ```
 
-Add both lines to your `~/.bashrc` to make them permanent. To download the
-image ahead of time, for example on a node without internet access later:
+Add both lines to your `~/.bashrc` to make them permanent. To download the image
+ahead of time, for example on a node without internet access later:
 
 ```bash
 singularity pull $NXF_SINGULARITY_CACHEDIR/ghcr.io-caos-lab-unifi-kilometer-0.1.0.img \
@@ -67,8 +68,8 @@ SINGULARITY_TMPDIR=/path/to/large/tmp containers/build.sh
 ```
 
 This builds the Docker image `kilometer:0.1.0` and writes
-`containers/kiloMETER_0.1.0.sif`. Use it with
-`--container containers/kiloMETER_0.1.0.sif`.
+`containers/kiloMETER_0.1.0.sif`. Use it with `--container
+containers/kiloMETER_0.1.0.sif`.
 
 ### Publish a new image (maintainers)
 
