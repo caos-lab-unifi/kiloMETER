@@ -5,6 +5,9 @@ aligned with DRAGEN, converts them into Bismark-like BAM files and analyses them
 with the [METER](https://github.com/caos-lab-unifi/METER) R package (METER
 quant, METER detect and, for breast cancer, METER subtype).
 
+For a complete walkthrough (setup, input checks, running, resources, monitoring,
+output and troubleshooting), see the [usage guide](docs/usage.md).
+
 ## Pipeline
 
 | Process           | Scope      | Description |

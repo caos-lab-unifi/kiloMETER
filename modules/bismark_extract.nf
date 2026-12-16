@@ -1,7 +1,7 @@
 // Bismark methylation extractor (CpG context only is kept).
 process BISMARK_EXTRACT {
     tag "${sample}"
-    label 'process_high'
+    label 'process_bismark'
 
     input:
     tuple val(sample), path(bam)

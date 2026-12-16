@@ -2,7 +2,7 @@
 // Optional per-pair subsampling (--subsample RATE, --seed N).
 process CONVERT_5BASE {
     tag "${sample}"
-    label 'process_high'
+    label 'process_convert'
 
     input:
     // staged in a subfolder: the output name can never clobber the input link
