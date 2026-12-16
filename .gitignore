@@ -1,0 +1,18 @@
+# containers (rebuild with containers/build.sh)
+*.sif
+
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+results/
+
+# data
+*.bam
+*.bai
+
+# editors / local notes
+*.swp
+*~
+\#*\#
+prompt*.txt
