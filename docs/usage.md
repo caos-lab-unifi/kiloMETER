@@ -112,7 +112,7 @@ other characters that are not allowed.
 | `--tumor_type`     | DMR / DMS tables                            | Modules run              |
 |--------------------|---------------------------------------------|--------------------------|
 | `custom` (default) | your own, via `--dmr` and `--dms`           | quant, detect            |
-| `breast`           | `assets/breast_dm{r,s}_filtered.rds`        | quant, detect, subtype   |
+| `breast`           | `assets/breast_dm{r,s}.rds`                 | quant, detect, subtype   |
 | `colon`            | `assets/crc_dm{r,s}.rds`                    | quant, detect            |
 
 With `colon` and `custom`, METER detect uses the default PTR threshold

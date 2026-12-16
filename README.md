@@ -81,7 +81,7 @@ in every METER table. Sample names must be unique.
 | `--ptr_z`             | `z3`                              | threshold column (`z1`..`z5`) of the `PTR_all` row |
 | `--min_sites`         | `6`                               | minimum CpGs per read (quant/detect) |
 | `--min_sites_subtype` | `10`                              | minimum CpGs per DMR (subtype) |
-| `--subtype_dmr`       | `assets/dmr_filtered_subtype.rds` | |
+| `--subtype_dmr`       | `assets/breast_dmr_subtype.rds`   | |
 | `--subtype_ref`       | `assets/ERpos_TNBC_ref.rds`       | |
 | `--save_bismark_bam`  | `false`                           | also publish the converted BAM |
 | `--save_cpg_context`  | `false`                           | also publish `CpG_context_*.txt.gz` |
@@ -94,7 +94,7 @@ in every METER table. Sample names must be unique.
 | `--tumor_type` | DMR                       | DMS                       | METER subtype |
 |----------------|---------------------------|---------------------------|---------------|
 | `custom`       | `--dmr`                   | `--dms`                   | no            |
-| `breast`       | `breast_dmr_filtered.rds` | `breast_dms_filtered.rds` | yes           |
+| `breast`       | `breast_dmr.rds`          | `breast_dms.rds`          | yes           |
 | `colon`        | `crc_dmr.rds`             | `crc_dms.rds`             | no            |
 
 Custom DMR tables need the columns `dmr_id`, `chr`, `start`, `end`, `type`
@@ -102,7 +102,7 @@ Custom DMR tables need the columns `dmr_id`, `chr`, `start`, `end`, `type`
 
 Sources of the files in `assets/`:
 
-- `breast_dm*_filtered.rds`, `dmr_filtered_subtype.rds`, `ERpos_TNBC_ref.rds`,
+- `breast_dm{r,s}.rds`, `breast_dmr_subtype.rds`, `ERpos_TNBC_ref.rds`,
   `PTR_z_scores.rds`: distributed with METER (`inst/extdata`).
 - `crc_dmr.rds`, `crc_dms.rds`: colorectal cancer DMR/DMS tables from
   caos-lab-unifi.

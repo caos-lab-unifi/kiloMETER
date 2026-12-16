@@ -38,8 +38,8 @@ def helpMessage() {
 def resolveReferences(p) {
     def assets = "${projectDir}/assets"
     def builtin = [
-        breast: [dmr: "${assets}/breast_dmr_filtered.rds",
-                 dms: "${assets}/breast_dms_filtered.rds", subtype: true],
+        breast: [dmr: "${assets}/breast_dmr.rds",
+                 dms: "${assets}/breast_dms.rds", subtype: true],
         colon : [dmr: "${assets}/crc_dmr.rds",
                  dms: "${assets}/crc_dms.rds", subtype: false]
     ]
