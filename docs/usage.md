@@ -1,7 +1,7 @@
 # Running kiloMETER: a step-by-step guide
 
 This guide walks through a complete kiloMETER analysis: installing the
-requirements, building the container, preparing the input, running the pipeline,
+requirements, getting the container, preparing the input, running the pipeline,
 and reading the results. For a short overview of the pipeline and its
 parameters, see the [README](../README.md).
 
@@ -12,14 +12,14 @@ parameters, see the [README](../README.md).
 | Nextflow >= 24.10      | running the pipeline             | `nextflow -v`            |
 | Java 17+               | Nextflow                         | `java -version`          |
 | Singularity/Apptainer  | running the container (default)  | `singularity --version`  |
-| Docker                 | building the container (once)    | `docker info`            |
+| Docker                 | only to build the image yourself | `docker info`            |
 | samtools (host)        | optional checks on input BAMs    | `samtools --version`     |
 
 Everything used by the pipeline itself (R, METER, Bismark, samtools, pysam)
 lives inside the container, so nothing else has to be installed on the host.
 
-Docker is only needed to build the image. If you cannot use Docker, build the
-image on another machine and copy the `.sif` file over.
+The image is downloaded from the GitHub Container Registry, so Docker is only
+needed if you want to build it yourself (section 3).
 
 ## 2. Get the pipeline
 
@@ -30,28 +30,58 @@ cd kiloMETER
 
 All the commands below assume that you are inside this folder.
 
-## 3. Build the container (once)
+## 3. Get the container
+
+The image is published at `ghcr.io/caos-lab-unifi/kilometer:0.1.0` and is the
+default of `--container`. On the first run Nextflow pulls it and converts it to a
+`.sif` file (about 1.5 GB, a couple of minutes). Set where that file is kept, so that it
+is reused by every run instead of being stored in each work directory:
+
+```bash
+export NXF_SINGULARITY_CACHEDIR=/path/to/singularity_cache
+export SINGULARITY_TMPDIR=/path/to/large/tmp   # the conversion needs a few GB
+```
+
+Add both lines to your `~/.bashrc` to make them permanent. To download the
+image ahead of time, for example on a node without internet access later:
+
+```bash
+singularity pull $NXF_SINGULARITY_CACHEDIR/ghcr.io-caos-lab-unifi-kilometer-0.1.0.img \
+    docker://ghcr.io/caos-lab-unifi/kilometer:0.1.0
+```
+
+Check the image:
+
+```bash
+singularity exec docker://ghcr.io/caos-lab-unifi/kilometer:0.1.0 \
+    Rscript -e 'library(METER); packageVersion("METER")'
+```
+
+### Build it yourself (optional)
+
+Needed only without network access or with a modified Dockerfile. It requires
+Docker and Singularity:
 
 ```bash
 SINGULARITY_TMPDIR=/path/to/large/tmp containers/build.sh
 ```
 
-This builds the Docker image `kilometer:0.1.0`, converts it, and writes
-`containers/kiloMETER_0.1.0.sif` (~1.5 GB). Point `SINGULARITY_TMPDIR` to a
-filesystem with a few GB free: `/tmp` is often too small.
+This builds the Docker image `kilometer:0.1.0` and writes
+`containers/kiloMETER_0.1.0.sif`. Use it with
+`--container containers/kiloMETER_0.1.0.sif`.
 
-Check the image:
+### Publish a new image (maintainers)
+
+After changing the Dockerfile, bump `VERSION` in `containers/build.sh`, rebuild,
+and push the new tag (needs a GitHub token with `write:packages`):
 
 ```bash
-singularity exec containers/kiloMETER_0.1.0.sif \
-    Rscript -e 'library(METER); packageVersion("METER")'
+gh auth token | docker login ghcr.io -u <github-user> --password-stdin
+docker tag  kilometer:<version> ghcr.io/caos-lab-unifi/kilometer:<version>
+docker push ghcr.io/caos-lab-unifi/kilometer:<version>
 ```
 
-You only need to rebuild when the Dockerfile changes, for example after a METER
-update.
-
-To keep the image somewhere else (shared software folder, faster disk), pass its
-path at run time with `--container /path/to/kiloMETER_0.1.0.sif`.
+Then update the tag of `container` in `nextflow.config`.
 
 ## 4. Check the input BAM files
 
@@ -414,7 +444,7 @@ checks that every step runs.
 | `--dmr/--dms are only allowed with --tumor_type custom` | Remove `--dmr`/`--dms`, or switch to `--tumor_type custom`. |
 | `Invalid sample name` / `Duplicated sample name` | Fix the `sample` column of the samplesheet (section 5). |
 | `Pairs kept: 0` in the conversion log, then empty Bismark output | The BAM lacks `XM`/`XR`/`XG` tags or is not paired-end (section 4). |
-| Container not found | Build it (section 3) or pass `--container /path/to/kiloMETER_0.1.0.sif`. |
+| Container cannot be pulled | No network or no space in `SINGULARITY_TMPDIR`: pull it in advance or build it yourself (section 3). |
 | A task cannot see the input BAM ("No such file") | The BAM is a symlink to another filesystem that Singularity does not mount. Use the real path in the samplesheet (`realpath`), or add `-B /that/filesystem` with `singularity.runOptions` in a config passed with `-c`. |
 | Exit status 137 or `OutOfMemory` | The task ran out of memory: raise it for that step (section 8) and rerun with `-resume`. |
 | `No space left on device` | The work directory is full: move it with `-w` to a larger filesystem (section 9). |

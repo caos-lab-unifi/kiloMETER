@@ -34,8 +34,8 @@ output and troubleshooting), see the [usage guide](docs/usage.md).
 git clone https://github.com/caos-lab-unifi/kiloMETER.git
 cd kiloMETER
 
-# build the container once (needs Docker and Singularity)
-SINGULARITY_TMPDIR=/path/to/large/tmp containers/build.sh
+# the container is pulled from ghcr.io on the first run and cached here
+export NXF_SINGULARITY_CACHEDIR=/path/to/singularity_cache
 
 # breast cancer: quant + detect + subtype
 nextflow run main.nf --input samplesheet.csv --outdir results --tumor_type breast
@@ -87,7 +87,7 @@ in every METER table. Sample names must be unique.
 | `--save_cpg_context`  | `false`                           | also publish `CpG_context_*.txt.gz` |
 | `--max_cpus`          | `48`                              | local executor limit |
 | `--max_memory`        | `512 GB`                          | local executor limit |
-| `--container`         | `containers/kiloMETER_0.1.0.sif`  | Singularity image |
+| `--container`         | `docker://ghcr.io/caos-lab-unifi/kilometer:0.1.0` | container image (or a local `.sif`) |
 
 ### Reference sets
 
@@ -135,7 +135,7 @@ or `rm -rf work`), at the cost of losing `-resume`.
 
 ## Container
 
-A single image, `containers/kiloMETER_0.1.0.sif` (~1.5 GB, not versioned), built
+A single image, published as `ghcr.io/caos-lab-unifi/kilometer:0.1.0` and built
 from `containers/kiloMETER/Dockerfile`:
 
 - R 4.3.3 / Bioconductor 3.18
@@ -143,11 +143,16 @@ from `containers/kiloMETER/Dockerfile`:
 - Bismark 0.25.1
 - samtools 1.13, pysam 0.22.1
 
-To update METER, change `METER_COMMIT` in the Dockerfile, bump `VERSION` in
-`containers/build.sh` and the image name in `nextflow.config`, then rebuild.
+Nextflow pulls it on the first run and converts it to a `.sif` file in
+`NXF_SINGULARITY_CACHEDIR`, which is reused by later runs. To build it locally
+instead (no network, or a modified Dockerfile), run `containers/build.sh` and pass
+`--container containers/kiloMETER_0.1.0.sif`.
 
-With Docker instead of Singularity, build the image with `docker build -t
-kilometer:0.1.0 containers/kiloMETER` and run with `-profile docker`.
+To update METER, change `METER_COMMIT` in the Dockerfile, bump `VERSION` in
+`containers/build.sh` and the image tag in `nextflow.config`, rebuild, and push
+the new tag to ghcr.io (see `docs/usage.md`, section 3).
+
+With Docker instead of Singularity, run with `-profile docker`.
 
 ## Notes
 

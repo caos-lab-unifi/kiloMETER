@@ -5,6 +5,10 @@
 #   - samtools + pysam for the 5base -> Bismark conversion
 FROM bioconductor/bioconductor_docker:RELEASE_3_18
 
+LABEL org.opencontainers.image.source="https://github.com/caos-lab-unifi/kiloMETER" \
+      org.opencontainers.image.description="kiloMETER: DRAGEN 5-base BAM -> Bismark -> METER" \
+      org.opencontainers.image.licenses="MIT"
+
 ARG BISMARK_VERSION=0.25.1
 ARG PYSAM_VERSION=0.22.1
 # METER 0.3.1: "Add --scaffolds option to bismark command"
